@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Live Bus — Hyderabad TGSRTC Real-Time Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Telugu&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#05080f;
+  --bg2:#080d18;
+  --surface:#0d1424;
+  --surface2:#111c30;
+  --surface3:#162038;
+  --border:#1c2d4a;
+  --border2:#243856;
+  --accent:#f7941d;       /* TSRTC orange */
+  --accent2:#00b4d8;      /* cyan */
+  --accent3:#7b2ff7;      /* violet */
+  --green:#00e676;
+  --yellow:#ffd600;
+  --red:#ff3d57;
+  --text:#dce8ff;
+  --text-dim:#5a7aab;
+  --text-mid:#8aaad4;
+  --ordinary:#00b4d8;
+  --metro-express:#f7941d;
+  --metro-deluxe:#a855f7;
+  --metro-luxury:#22c55e;
+  --pushpak:#ef4444;
+  --suburban:#e2a308;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ── BG ── */
+.bg-mesh{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 60% at 10% 10%,rgba(247,148,29,.06) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 90%,rgba(0,180,216,.06) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%,rgba(123,47,247,.04) 0%,transparent 70%);
+}
+.bg-lines{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(247,148,29,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(247,148,29,.025) 1px,transparent 1px);
+  background-size:60px 60px;
+  animation:linesScroll 30s linear infinite;
+}
+@keyframes linesScroll{from{transform:translateY(0)}to{transform:translateY(60px)}}
+
+/* ── HEADER ── */
+header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(5,8,15,.92);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.header-wrap{
+  max-width:1400px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;gap:20px;
+}
+.logo{display:flex;align-items:center;gap:14px;text-decoration:none}
+.logo-mark{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),#e2700a);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  box-shadow:0 0 24px rgba(247,148,29,.45);
+  flex-shrink:0;
+}
+.logo-text-wrap{line-height:1.1}
+.logo-name{
+  font-family:'Rajdhani',sans-serif;
+  font-size:26px;font-weight:700;letter-spacing:2px;
+  color:var(--text);
+}
+.logo-name span{color:var(--accent)}
+.logo-sub{font-size:10px;letter-spacing:2px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.header-center{flex:1;max-width:520px}
+.mini-search{
+  display:flex;align-items:center;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;transition:border-color .2s,box-shadow .2s;
+}
+.mini-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(247,148,29,.15)}
+.mini-search-icon{padding:0 14px;color:var(--text-dim);font-size:15px;flex-shrink:0}
+.mini-search input{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;
+  padding:11px 0;
+}
+.mini-search input::placeholder{color:var(--text-dim)}
+.mini-search-btn{
+  padding:0 16px;height:42px;background:var(--accent);border:none;
+  color:#fff;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:background .2s;
+  white-space:nowrap;
+}
+.mini-search-btn:hover{background:#e2700a}
+.header-right{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.live-chip{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 14px;border-radius:20px;
+  border:1px solid rgba(0,230,118,.25);
+  background:rgba(0,230,118,.08);
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--green);letter-spacing:1px;text-transform:uppercase;
+}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+.hdr-btn{
+  padding:8px 16px;border-radius:8px;border:1px solid var(--border);
+  background:transparent;color:var(--text-mid);font-size:13px;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;
+}
+.hdr-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(247,148,29,.08)}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:1;
+  padding:70px 24px 50px;
+  text-align:center;
+  max-width:1400px;margin:0 auto;
+}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 16px;border-radius:20px;
+  border:1px solid rgba(247,148,29,.3);
+  background:rgba(247,148,29,.08);
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--accent);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:28px;
+  animation:fadeUp .7s .1s ease both;
+}
+.hero-title{
+  font-family:'Rajdhani',sans-serif;
+  font-size:clamp(52px,9vw,110px);
+  font-weight:700;line-height:.9;letter-spacing:3px;
+  margin-bottom:16px;
+  animation:fadeUp .7s .2s ease both;
+}
+.hero-title .t1{display:block}
+.hero-title .t2{display:block;color:var(--accent)}
+.hero-title .t3{display:block;font-size:clamp(20px,3vw,40px);color:var(--text-mid);font-weight:500;letter-spacing:4px;margin-top:8px}
+.hero-sub{
+  font-size:15px;color:var(--text-dim);max-width:540px;margin:0 auto 48px;line-height:1.7;
+  animation:fadeUp .7s .3s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── BIG SEARCH ── */
+.search-wrap{max-width:760px;margin:0 auto;animation:fadeUp .7s .35s ease both}
+.search-mode-tabs{
+  display:flex;gap:4px;background:var(--surface);
+  border:1px solid var(--border);border-radius:14px;
+  padding:4px;margin-bottom:14px;
+}
+.smt{
+  flex:1;padding:10px 8px;border:none;border-radius:11px;
+  background:transparent;color:var(--text-dim);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .2s;
+}
+.smt.on{background:var(--accent);color:#fff;font-weight:700}
+.big-search-box{
+  display:flex;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:16px;
+  overflow:hidden;transition:border-color .25s,box-shadow .25s;
+}
+.big-search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(247,148,29,.15)}
+.bsb-icon{padding:0 22px;display:flex;align-items:center;color:var(--text-dim);font-size:20px;flex-shrink:0}
+.bsb-input{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;
+  padding:19px 0;
+}
+.bsb-input::placeholder{color:var(--text-dim)}
+.bsb-btn{
+  margin:8px;padding:0 30px;
+  background:linear-gradient(135deg,var(--accent),#c45e00);
+  border:none;border-radius:10px;
+  color:#fff;font-family:'Rajdhani',sans-serif;
+  font-size:18px;font-weight:700;letter-spacing:1px;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.bsb-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(247,148,29,.4)}
+.bsb-btn:active{transform:none}
+.quick-row{
+  margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp .7s .45s ease both;
+}
+.ql{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase}
+.qt{
+  padding:5px 13px;border:1px solid var(--border);border-radius:20px;
+  background:var(--surface);color:var(--text-dim);font-size:12px;cursor:pointer;
+  transition:all .2s;
+}
+.qt:hover{border-color:var(--accent);color:var(--accent);background:rgba(247,148,29,.08)}
+
+/* ── STATS BAR ── */
+.stats-bar{
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(5,1fr);gap:1px;
+  background:var(--border);margin-bottom:64px;
+  animation:fadeUp .7s .5s ease both;
+}
+.stat-cell{
+  background:var(--bg);padding:26px 20px;text-align:center;
+}
+.stat-n{
+  font-family:'Rajdhani',sans-serif;font-size:42px;font-weight:700;
+  color:var(--accent);letter-spacing:1px;line-height:1;
+}
+.stat-l{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-top:5px;
+}
+
+/* ── TYPE LEGEND ── */
+.legend{
+  position:relative;z-index:1;max-width:1400px;margin:0 auto 48px;padding:0 24px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  animation:fadeUp .7s .55s ease both;
+}
+.legend-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-right:4px}
+.lt{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 14px;border-radius:20px;border:1px solid;
+  font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.lt:hover{transform:translateY(-1px)}
+.lt-dot{width:8px;height:8px;border-radius:50%}
+.lt.ord{border-color:rgba(0,180,216,.35);color:var(--ordinary);background:rgba(0,180,216,.08)}
+.lt.mex{border-color:rgba(247,148,29,.35);color:var(--metro-express);background:rgba(247,148,29,.08)}
+.lt.mdx{border-color:rgba(168,85,247,.35);color:var(--metro-deluxe);background:rgba(168,85,247,.08)}
+.lt.mlx{border-color:rgba(34,197,94,.35);color:var(--metro-luxury);background:rgba(34,197,94,.08)}
+.lt.psh{border-color:rgba(239,68,68,.35);color:var(--pushpak);background:rgba(239,68,68,.08)}
+.lt.sub{border-color:rgba(226,163,8,.35);color:var(--suburban);background:rgba(226,163,8,.08)}
+
+/* ── RESULTS ── */
+.results-section{
+  position:relative;z-index:1;max-width:1400px;margin:0 auto;
+  padding:0 24px 64px;display:none;
+}
+.results-section.show{display:block}
+.res-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.res-title{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;letter-spacing:2px}
+.res-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.res-count{
+  font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);
+  padding:6px 14px;border:1px solid var(--border);border-radius:20px;
+}
+.res-query{
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  padding:6px 14px;border-radius:20px;
+  background:rgba(247,148,29,.1);border:1px solid rgba(247,148,29,.3);
+  color:var(--accent);
+}
+.cards-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px;
+}
+
+/* ── BUS CARD ── */
+.bcard{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;overflow:hidden;cursor:pointer;
+  transition:all .3s;position:relative;
+  animation:cardIn .45s ease both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.bcard::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--card-color,var(--accent)),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.bcard:hover{transform:translateY(-5px);box-shadow:0 24px 48px rgba(0,0,0,.4);}
+.bcard:hover::after{opacity:1}
+
+.chead{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:20px 20px 14px;border-bottom:1px solid var(--border);
+}
+.cnum{
+  font-family:'Rajdhani',sans-serif;font-size:52px;
+  font-weight:700;line-height:1;letter-spacing:2px;
+}
+.cname{font-size:12px;color:var(--text-mid);margin-top:3px;font-weight:500}
+.cbadge{
+  padding:5px 12px;border-radius:16px;font-size:11px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.5px;text-transform:uppercase;
+  white-space:nowrap;flex-shrink:0;border:1px solid;
+}
+.cbadge.ord{background:rgba(0,180,216,.12);color:var(--ordinary);border-color:rgba(0,180,216,.3)}
+.cbadge.mex{background:rgba(247,148,29,.12);color:var(--metro-express);border-color:rgba(247,148,29,.3)}
+.cbadge.mdx{background:rgba(168,85,247,.12);color:var(--metro-deluxe);border-color:rgba(168,85,247,.3)}
+.cbadge.mlx{background:rgba(34,197,94,.12);color:var(--metro-luxury);border-color:rgba(34,197,94,.3)}
+.cbadge.psh{background:rgba(239,68,68,.12);color:var(--pushpak);border-color:rgba(239,68,68,.3)}
+.cbadge.sub{background:rgba(226,163,8,.12);color:var(--suburban);border-color:rgba(226,163,8,.3)}
+
+.cbody{padding:16px 20px}
+.route-vis{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.rv-from,.rv-to{flex:1}
+.rv-tag{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px}
+.rv-stop{font-size:13px;font-weight:600;line-height:1.2}
+.rv-to{text-align:right}
+.rv-line{flex:1;display:flex;align-items:center;gap:3px;min-width:30px}
+.rv-d1,.rv-d2{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.rv-dots{flex:1;height:2px;
+  background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) 4px,transparent 4px,transparent 9px);
+  opacity:.5}
+.rv-arr{color:var(--accent);font-size:14px;flex-shrink:0}
+
+.chips-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.chip{background:var(--surface2);border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:8px}
+.chip-ico{font-size:15px;flex-shrink:0}
+.chip-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase}
+.chip-val{font-size:13px;font-weight:600;margin-top:2px}
+.chip-val.g{color:var(--green)}
+.chip-val.y{color:var(--yellow)}
+.chip-val.r{color:var(--red)}
+.chip-val.a{color:var(--accent)}
+
+.stops-scroll{
+  background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:14px;
+}
+.ss-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.ss-row{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ss-row::-webkit-scrollbar{display:none}
+.sp{padding:3px 9px;border-radius:14px;font-size:11px;font-weight:500;white-space:nowrap;border:1px solid var(--border);color:var(--text-dim);background:var(--surface);flex-shrink:0}
+.sp.hl{border-color:var(--accent);color:var(--accent);background:rgba(247,148,29,.1)}
+.sp-sep{color:var(--border);font-size:12px;flex-shrink:0}
+
+.cfoot{
+  padding:12px 20px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+.occ-wrap{flex:1}
+.occ-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.occ-bar{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.occ-fill{height:100%;border-radius:2px;transition:width .7s ease}
+.details-btn{
+  padding:7px 16px;border-radius:9px;border:1px solid var(--accent);
+  background:rgba(247,148,29,.1);color:var(--accent);font-size:12px;
+  font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all .2s;white-space:nowrap;flex-shrink:0;
+}
+.details-btn:hover{background:var(--accent);color:#fff}
+
+/* ── NO RESULTS ── */
+.no-res{text-align:center;padding:80px 20px;display:none}
+.no-res.show{display:block}
+.no-res-icon{font-size:56px;margin-bottom:16px}
+.no-res-title{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;letter-spacing:2px;color:var(--text-dim);margin-bottom:8px}
+.no-res-sub{font-size:14px;color:var(--text-dim)}
+
+/* ── ALL ROUTES ── */
+.all-section{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:0 24px 80px;animation:fadeUp .7s .6s ease both}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.sec-title{font-family:'Rajdhani',sans-serif;font-size:34px;font-weight:700;letter-spacing:2px}
+.sec-title span{color:var(--accent)}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.fb{
+  padding:7px 14px;border-radius:18px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text-dim);font-size:12px;
+  cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;font-weight:500;
+}
+.fb:hover,.fb.on{border-color:var(--accent);color:var(--accent);background:rgba(247,148,29,.08)}
+.fb.on-ord{border-color:var(--ordinary);color:var(--ordinary);background:rgba(0,180,216,.08)}
+.fb.on-mex{border-color:var(--metro-express);color:var(--metro-express);background:rgba(247,148,29,.08)}
+.fb.on-mdx{border-color:var(--metro-deluxe);color:var(--metro-deluxe);background:rgba(168,85,247,.08)}
+.fb.on-mlx{border-color:var(--metro-luxury);color:var(--metro-luxury);background:rgba(34,197,94,.08)}
+.fb.on-psh{border-color:var(--pushpak);color:var(--pushpak);background:rgba(239,68,68,.08)}
+.fb.on-sub{border-color:var(--suburban);color:var(--suburban);background:rgba(226,163,8,.08)}
+
+.rtable{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.rtable thead{background:var(--surface);border-bottom:1px solid var(--border)}
+.rtable th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);padding:13px 18px;text-align:left;white-space:nowrap}
+.rtable tbody tr{border-bottom:1px solid var(--border);transition:background .2s;cursor:pointer}
+.rtable tbody tr:last-child{border-bottom:none}
+.rtable tbody tr:hover{background:var(--surface2)}
+.rtable td{padding:14px 18px;font-size:13px;vertical-align:middle}
+.td-num{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--accent);letter-spacing:1px}
+.td-stat{display:flex;align-items:center;gap:7px}
+.sdot{width:7px;height:7px;border-radius:50%}
+.sdot.ot{background:var(--green);box-shadow:0 0 6px var(--green)}
+.sdot.dl{background:var(--yellow);box-shadow:0 0 6px var(--yellow)}
+.sdot.cr{background:var(--red);box-shadow:0 0 6px var(--red)}
+
+/* ── MODAL ── */
+.modal-bg{
+  position:fixed;inset:0;z-index:300;
+  background:rgba(0,0,0,.82);backdrop-filter:blur(12px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;width:100%;max-width:580px;
+  max-height:90vh;overflow-y:auto;
+  animation:mIn .3s ease both;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+@keyframes mIn{from{opacity:0;transform:scale(.93) translateY(20px)}to{opacity:1;transform:none}}
+.mhead{
+  padding:28px 28px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.mhead::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));
+}
+.mnum{font-family:'Rajdhani',sans-serif;font-size:80px;font-weight:700;line-height:1;letter-spacing:4px;color:var(--accent);text-shadow:0 0 40px rgba(247,148,29,.5)}
+.mclose{
+  width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
+  background:transparent;color:var(--text-dim);font-size:16px;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mclose:hover{border-color:var(--red);color:var(--red)}
+.mbody{padding:24px 28px 30px}
+.msec{margin-bottom:24px}
+.msec-t{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:12px}
+.mdet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mdc{background:var(--surface2);border-radius:12px;padding:14px}
+.mdc-l{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.mdc-v{font-size:18px;font-weight:700}
+.mdc-v.g{color:var(--green)}.mdc-v.y{color:var(--yellow)}.mdc-v.r{color:var(--red)}.mdc-v.a{color:var(--accent)}
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:repeating-linear-gradient(180deg,var(--accent) 0,var(--accent) 5px,transparent 5px,transparent 10px);opacity:.6}
+.tstop{position:relative;padding:0 0 18px 14px;font-size:13px;font-weight:500}
+.tstop:last-child{padding-bottom:0}
+.tstop::before{content:'';position:absolute;left:-16px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.tstop.first::before,.tstop.last::before{background:var(--accent)}
+.ttime{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:3px}
+.tstop.hl-stop::before{background:var(--accent2);border-color:var(--accent2)}
+.tstop.hl-stop>.tstop-name{color:var(--accent2)}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:48px 24px;position:relative;z-index:1}
+.foot-inner{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;align-items:start}
+.foot-brand{}
+.foot-logo{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;letter-spacing:3px;margin-bottom:10px}
+.foot-logo span{color:var(--accent)}
+.foot-desc{font-size:13px;color:var(--text-dim);line-height:1.7}
+.foot-col-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:14px}
+.foot-links{list-style:none;display:flex;flex-direction:column;gap:8px}
+.foot-links li a{font-size:13px;color:var(--text-dim);text-decoration:none;transition:color .2s}
+.foot-links li a:hover{color:var(--accent)}
+.foot-info-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:var(--text-dim)}
+.foot-bottom{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .stats-bar{grid-template-columns:repeat(3,1fr)}
+  .foot-inner{grid-template-columns:1fr 1fr}
+  .cards-grid{grid-template-columns:1fr}
+  .mdet-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .header-center{display:none}
+  .stats-bar{grid-template-columns:repeat(2,1fr)}
+  .foot-inner{grid-template-columns:1fr}
+  .mnum{font-size:56px}
+  .hero-title{letter-spacing:1px}
+  .mdet-grid{grid-template-columns:1fr 1fr}
+  .filter-row{display:none}
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.bcard:nth-child(1){animation-delay:.04s}
+.bcard:nth-child(2){animation-delay:.08s}
+.bcard:nth-child(3){animation-delay:.12s}
+.bcard:nth-child(4){animation-delay:.16s}
+.bcard:nth-child(5){animation-delay:.20s}
+.bcard:nth-child(6){animation-delay:.24s}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="bg-lines"></div>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-wrap">
+    <a class="logo" href="#">
+      <div class="logo-mark">🚌</div>
+      <div class="logo-text-wrap">
+        <div class="logo-name">Live<span>Bus</span></div>
+        <div class="logo-sub">Hyderabad · TGSRTC Tracker</div>
+      </div>
+    </a>
+    <div class="header-center">
+      <div class="mini-search">
+        <div class="mini-search-icon">🔍</div>
+        <input id="headerSearch" type="text" placeholder="Search bus, stop, or route…" autocomplete="off"/>
+        <button class="mini-search-btn" onclick="doSearch()">Go</button>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-chip"><div class="pdot"></div>LIVE</div>
+      <button class="hdr-btn">📞 040-30102829</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-kicker">🚌 Telangana State Road Transport Corporation</div>
+  <h1 class="hero-title">
+    <span class="t1">LIVE</span>
+    <span class="t2">BUS</span>
+    <span class="t3">HYDERABAD · TGSRTC</span>
+  </h1>
+  <p class="hero-sub">Track every TGSRTC city bus in real-time — search by bus number, stop name, or destination. Covers Ordinary, Metro Express, Metro Deluxe, Metro Luxury AC, Pushpak Airport, and Sub-Urban routes.</p>
+
+  <div class="search-wrap">
+    <div class="search-mode-tabs">
+      <button class="smt on" onclick="setMode('bus',this)">🚌 Bus Number</button>
+      <button class="smt" onclick="setMode('stop',this)">📍 Stop / Area</button>
+      <button class="smt" onclick="setMode('route',this)">🗺️ Route / Type</button>
+    </div>
+    <div class="big-search-box">
+      <div class="bsb-icon">🔍</div>
+      <input class="bsb-input" id="mainSearch" type="text" placeholder="Enter bus number e.g. 8A, 10H, 218…" autocomplete="off"/>
+      <button class="bsb-btn" onclick="doSearch()">SEARCH</button>
+    </div>
+  </div>
+
+  <div class="quick-row">
+    <span class="ql">Quick:</span>
+    <span class="qt" onclick="qs('8A')">8A</span>
+    <span class="qt" onclick="qs('10H')">10H</span>
+    <span class="qt" onclick="qs('218')">218</span>
+    <span class="qt" onclick="qs('MGBS')">MGBS</span>
+    <span class="qt" onclick="qs('Charminar')">Charminar</span>
+    <span class="qt" onclick="qs('Secunderabad')">Secunderabad</span>
+    <span class="qt" onclick="qs('Airport')">Airport</span>
+    <span class="qt" onclick="qs('Hitech City')">Hitech City</span>
+    <span class="qt" onclick="qs('Metro Express')">Metro Express</span>
+    <span class="qt" onclick="qs('Kukatpally')">Kukatpally</span>
+  </div>
+</section>
+
+<!-- ── STATS ── -->
+<div class="stats-bar">
+  <div class="stat-cell"><div class="stat-n" id="s1">721</div><div class="stat-l">City Routes</div></div>
+  <div class="stat-cell"><div class="stat-n" id="s2">9094</div><div class="stat-l">Fleet Size</div></div>
+  <div class="stat-cell"><div class="stat-n" id="s3">3221</div><div class="stat-l">Bus Stops</div></div>
+  <div class="stat-cell"><div class="stat-n" id="s4">6M+</div><div class="stat-l">Daily Passengers</div></div>
+  <div class="stat-cell"><div class="stat-n" id="s5">99</div><div class="stat-l">Depots</div></div>
+</div>
+
+<!-- ── LEGEND ── -->
+<div class="legend">
+  <span class="legend-label">Service Type:</span>
+  <span class="lt ord" onclick="qs('ordinary')"><span class="lt-dot" style="background:var(--ordinary)"></span>Ordinary City Bus</span>
+  <span class="lt mex" onclick="qs('metro express')"><span class="lt-dot" style="background:var(--metro-express)"></span>Metro Express</span>
+  <span class="lt mdx" onclick="qs('metro deluxe')"><span class="lt-dot" style="background:var(--metro-deluxe)"></span>Metro Deluxe</span>
+  <span class="lt mlx" onclick="qs('metro luxury')"><span class="lt-dot" style="background:var(--metro-luxury)"></span>Metro Luxury AC</span>
+  <span class="lt psh" onclick="qs('pushpak')"><span class="lt-dot" style="background:var(--pushpak)"></span>Pushpak Airport</span>
+  <span class="lt sub" onclick="qs('suburban')"><span class="lt-dot" style="background:var(--suburban)"></span>Sub-Urban</span>
+</div>
+
+<!-- ── RESULTS ── -->
+<section class="results-section" id="resultsSection">
+  <div class="res-hdr">
+    <div class="res-title">SEARCH RESULTS</div>
+    <div class="res-meta">
+      <div class="res-count" id="resCount">0 routes</div>
+      <div class="res-query" id="resQuery"></div>
+    </div>
+  </div>
+  <div class="cards-grid" id="cardsGrid"></div>
+  <div class="no-res" id="noRes">
+    <div class="no-res-icon">🔍</div>
+    <div class="no-res-title">No Buses Found</div>
+    <p class="no-res-sub">Try a different bus number, stop, or area name.</p>
+  </div>
+</section>
+
+<!-- ── ALL ROUTES ── -->
+<section class="all-section">
+  <div class="sec-hdr">
+    <div class="sec-title">ALL <span>ROUTES</span></div>
+    <div class="filter-row" id="filterRow">
+      <button class="fb on" onclick="filterTable('all',this)">All</button>
+      <button class="fb" onclick="filterTable('ordinary',this)">Ordinary</button>
+      <button class="fb" onclick="filterTable('metro-express',this)">Metro Express</button>
+      <button class="fb" onclick="filterTable('metro-deluxe',this)">Metro Deluxe</button>
+      <button class="fb" onclick="filterTable('metro-luxury',this)">Luxury AC</button>
+      <button class="fb" onclick="filterTable('pushpak',this)">Pushpak</button>
+      <button class="fb" onclick="filterTable('suburban',this)">Sub-Urban</button>
+    </div>
+  </div>
+  <table class="rtable">
+    <thead>
+      <tr>
+        <th>Bus No.</th>
+        <th>Route Name</th>
+        <th>Type</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Next Arrival</th>
+        <th>Fare</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <div class="foot-logo">Live<span>Bus</span></div>
+      <p class="foot-desc">Real-time TGSRTC bus tracking for Hyderabad. Track all city routes, Metro Express, Metro Deluxe, Luxury AC, Pushpak Airport, and Sub-Urban buses.</p>
+    </div>
+    <div>
+      <div class="foot-col-title">Key Terminals</div>
+      <ul class="foot-links">
+        <li><a href="#">MGBS — Mahatma Gandhi Bus Station</a></li>
+        <li><a href="#">JBS — Jubilee Bus Station</a></li>
+        <li><a href="#">CBS — Charminar Bus Station</a></li>
+        <li><a href="#">Secunderabad Bus Station</a></li>
+        <li><a href="#">LB Nagar Bus Terminal</a></li>
+        <li><a href="#">Patancheru Bus Terminal</a></li>
+        <li><a href="#">ECIL X Road Terminal</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="foot-col-title">TGSRTC Info</div>
+      <div class="foot-info-row">📞 040-30102829</div>
+      <div class="foot-info-row">🌐 tgsrtc.telangana.gov.in</div>
+      <div class="foot-info-row">📱 Gamyam App</div>
+      <div class="foot-info-row">🎫 Monthly Pass: ₹700 onwards</div>
+      <div class="foot-info-row">⏰ First Bus: ~04:30 AM</div>
+      <div class="foot-info-row">🌙 Last Bus: ~00:30 AM</div>
+    </div>
+  </div>
+  <div class="foot-bottom">© 2025 LiveBus · TGSRTC Hyderabad Real-Time Tracker · Built with HTML · CSS · JavaScript · DSA (Linear Search)</div>
+</footer>
+
+<!-- ── MODAL ── -->
+<div class="modal-bg" id="modalBg" onclick="closeMod(event)">
+  <div class="modal" id="modal">
+    <div class="mhead">
+      <div>
+        <div class="mnum" id="mNum"></div>
+        <div id="mName" style="font-size:15px;font-weight:600;color:var(--text-mid);margin-top:4px"></div>
+        <div id="mBadge" style="margin-top:10px"></div>
+      </div>
+      <button class="mclose" onclick="closeModBtn()">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="msec">
+        <div class="msec-t">Route Details</div>
+        <div class="mdet-grid" id="mDetGrid"></div>
+      </div>
+      <div class="msec">
+        <div class="msec-t">Full Route Timeline</div>
+        <div class="timeline" id="mTimeline"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  TGSRTC HYDERABAD BUS DATA
+//  Comprehensive dataset based on real TSRTC/TGSRTC routes
+// ═══════════════════════════════════════════════════════════════
+const BUSES = [
+  // ── METRO EXPRESS ──
+  {num:"1J", name:"Jiyaguda – Secunderabad", type:"metro-express", from:"Jiyaguda", to:"Secunderabad",
+   stops:["Jiyaguda","Afzalgunj","Koti","YMCA","Chilkalguda","RTC X Road","Musheerabad","Padmarao Nagar","Secunderabad"],
+   arr:5, freq:"Every 15 min", first:"05:30", last:"23:00", occ:68, status:"on-time", fare:"₹15–25", dist:"14 km", dur:"38 min"},
+
+  {num:"1P", name:"Alwal – Charminar", type:"metro-express", from:"Alwal", to:"Charminar",
+   stops:["Alwal","JBS","Patny","Secunderabad","Chilkalguda","Padmarao Nagar","Musheerabad","RTC X Road","YMCA","Koti","Charminar"],
+   arr:8, freq:"Every 20 min", first:"05:45", last:"22:30", occ:72, status:"on-time", fare:"₹20–30", dist:"22 km", dur:"55 min"},
+
+  {num:"2C", name:"Secunderabad – Barkas", type:"metro-express", from:"Secunderabad", to:"Barkas",
+   stops:["Secunderabad","RTC X Road","S Mutt","BKP","Kachiguda","Imlibun","Afzalgunj","Charminar","C.Gutta","Barkas"],
+   arr:10, freq:"Every 20 min", first:"05:30", last:"22:00", occ:55, status:"on-time", fare:"₹15–25", dist:"18 km", dur:"48 min"},
+
+  {num:"2J", name:"Secunderabad – Jiyaguda", type:"metro-express", from:"Secunderabad", to:"Jiyaguda",
+   stops:["Secunderabad","Musheerabad","RTC X Road","S Mutt","BKP","Kachiguda","Imlibun","Afzalgunj","Chudi Bazar","Jiyaguda"],
+   arr:12, freq:"Every 20 min", first:"06:00", last:"22:00", occ:45, status:"on-time", fare:"₹15–25", dist:"16 km", dur:"45 min"},
+
+  {num:"3", name:"Kushaiguda – Afzalgunj", type:"metro-express", from:"Kushaiguda", to:"Afzalgunj",
+   stops:["Kushaiguda","Moula Ali","Tarnaka","Osmania University","YMCA","Koti","Afzalgunj"],
+   arr:6, freq:"Every 15 min", first:"05:20", last:"23:30", occ:80, status:"on-time", fare:"₹15–20", dist:"16 km", dur:"42 min"},
+
+  {num:"3D", name:"Dammaiguda – Afzalgunj", type:"metro-express", from:"Dammaiguda", to:"Afzalgunj",
+   stops:["Dammaiguda","Nagaram","Moula Ali","Tarnaka","Vidyanagar","Koti","Afzalgunj"],
+   arr:15, freq:"Every 30 min", first:"06:00", last:"21:30", occ:40, status:"on-time", fare:"₹18–28", dist:"20 km", dur:"52 min"},
+
+  {num:"3H", name:"ECIL – Afzalgunj", type:"metro-express", from:"ECIL X Road", to:"Afzalgunj",
+   stops:["ECIL X Road","Moula Ali","Tarnaka","Osmania University","YMCA","Koti","Afzalgunj"],
+   arr:9, freq:"Every 18 min", first:"05:30", last:"23:00", occ:70, status:"on-time", fare:"₹15–25", dist:"18 km", dur:"45 min"},
+
+  {num:"5K", name:"Mehdipatnam – Zoo Park", type:"metro-express", from:"Mehdipatnam", to:"Zoo Park",
+   stops:["Mehdipatnam","Masab Tank","Lakdi Ka Pool","Boats Club","Sangeeth","Secunderabad Stn","Afzalgunj","Madina","City College","Bahadurpura","Zoo Park"],
+   arr:7, freq:"Every 15 min", first:"05:15", last:"22:45", occ:65, status:"on-time", fare:"₹20–30", dist:"24 km", dur:"58 min"},
+
+  {num:"5M", name:"Secunderabad – Birla Mandir", type:"metro-express", from:"Secunderabad", to:"Birla Mandir",
+   stops:["Secunderabad","Paradise","Ranigunj","Tank Bund","Secretariat","Birla Mandir"],
+   arr:4, freq:"Every 12 min", first:"05:00", last:"00:00", occ:88, status:"delayed", fare:"₹12–18", dist:"10 km", dur:"30 min"},
+
+  {num:"8A", name:"Secunderabad – Charminar", type:"metro-express", from:"Secunderabad Stn", to:"Charminar",
+   stops:["Secunderabad Stn","Bata","Tank Bund","Liberty","Abids","Afzalgunj","Charminar"],
+   arr:3, freq:"Every 10 min", first:"04:45", last:"00:30", occ:90, status:"on-time", fare:"₹15–20", dist:"14 km", dur:"35 min"},
+
+  {num:"8M", name:"Secunderabad – Charminar via Nampally", type:"metro-express", from:"Secunderabad Stn", to:"Charminar",
+   stops:["Secunderabad Stn","Bata","Tank Bund","AG Office","Nampally","Afzalgunj","Charminar"],
+   arr:8, freq:"Every 15 min", first:"05:30", last:"23:30", occ:75, status:"on-time", fare:"₹15–20", dist:"13 km", dur:"38 min"},
+
+  {num:"9K", name:"Jeedimetla – Charminar", type:"metro-express", from:"Apurupa Colony", to:"Charminar",
+   stops:["Apurupa Colony","Jeedimetla","Moosapet","Abids","Koti","Afzalgunj","Charminar"],
+   arr:11, freq:"Every 20 min", first:"05:30", last:"22:30", occ:60, status:"on-time", fare:"₹18–28", dist:"20 km", dur:"52 min"},
+
+  {num:"10", name:"Secunderabad – Sanathnagar", type:"metro-express", from:"Secunderabad Stn", to:"Sanathnagar",
+   stops:["Secunderabad Stn","Paradise","Begumpet","ESI","Erragadda","Sanathnagar"],
+   arr:6, freq:"Every 15 min", first:"05:30", last:"23:00", occ:55, status:"on-time", fare:"₹15–22", dist:"12 km", dur:"35 min"},
+
+  {num:"10H", name:"Secunderabad – Kondapur", type:"metro-express", from:"Secunderabad Stn", to:"Kondapur",
+   stops:["Secunderabad Stn","Patny","Ameerpet","Cyber Towers","Kothaguda X Road","Kondapur"],
+   arr:5, freq:"Every 12 min", first:"05:00", last:"23:30", occ:85, status:"on-time", fare:"₹20–30", dist:"18 km", dur:"45 min"},
+
+  {num:"10K", name:"KPHB – Secunderabad", type:"metro-express", from:"KPHB Colony", to:"Secunderabad Stn",
+   stops:["KPHB Colony","Kukatpally","Ameerpet","Greenlands","Sangeeth","Secunderabad Stn"],
+   arr:7, freq:"Every 15 min", first:"05:15", last:"23:00", occ:78, status:"on-time", fare:"₹18–25", dist:"16 km", dur:"42 min"},
+
+  {num:"113K", name:"Kukatpally – Uppal Depot", type:"metro-express", from:"Kukatpally", to:"Uppal Depot",
+   stops:["Kukatpally","Ameerpet","Kachiguda","Secretariat","N Guda","BKP","Amberpet","Ramanthapur","Uppal","Uppal Depot"],
+   arr:13, freq:"Every 25 min", first:"05:30", last:"22:00", occ:65, status:"on-time", fare:"₹22–35", dist:"28 km", dur:"70 min"},
+
+  {num:"113M", name:"Uppal – Mehdipatnam", type:"metro-express", from:"Uppal", to:"Mehdipatnam",
+   stops:["Uppal","Ramanthapur","Amberpet","Tilaknagar","BKP","N Guda","Himayathnagar","Secretariat","Lakdi Ka Pool","Mehdipatnam"],
+   arr:9, freq:"Every 18 min", first:"05:20", last:"23:00", occ:72, status:"on-time", fare:"₹22–32", dist:"26 km", dur:"65 min"},
+
+  {num:"147", name:"Kondapur – ECIL", type:"metro-express", from:"Kondapur", to:"ECIL X Road",
+   stops:["Kondapur","Kothaguda","LV Prasad Eye Hospital","Begumpet","Secunderabad","ECIL","ECIL X Road"],
+   arr:16, freq:"Every 30 min", first:"06:00", last:"21:30", occ:42, status:"on-time", fare:"₹20–30", dist:"24 km", dur:"60 min"},
+
+  // ── METRO DELUXE ──
+  {num:"9X", name:"Jeedimetla – Charminar (Deluxe)", type:"metro-deluxe", from:"Apurupa Colony", to:"Charminar",
+   stops:["Apurupa Colony","Jeedimetla","Moosapet","IDPL","Balanagar","Nampally","Afzalgunj","Charminar"],
+   arr:14, freq:"Every 25 min", first:"05:45", last:"22:00", occ:50, status:"on-time", fare:"₹22–35", dist:"22 km", dur:"55 min"},
+
+  {num:"9Y", name:"Yousufguda – Charminar", type:"metro-deluxe", from:"Yousufguda", to:"Charminar",
+   stops:["Yousufguda","Ameerpet","Nampally","M Market","Afzalgunj","Charminar"],
+   arr:10, freq:"Every 20 min", first:"05:30", last:"22:30", occ:60, status:"on-time", fare:"₹18–28", dist:"14 km", dur:"38 min"},
+
+  {num:"102C", name:"Balapur – Secunderabad", type:"metro-deluxe", from:"Balapur", to:"Secunderabad Stn",
+   stops:["Balapur","Chandrayangutta","Womens College","Musheerabad","Secunderabad Stn"],
+   arr:18, freq:"Every 35 min", first:"06:00", last:"21:00", occ:38, status:"on-time", fare:"₹25–40", dist:"30 km", dur:"75 min"},
+
+  {num:"107H", name:"Saroornagar – Secunderabad", type:"metro-deluxe", from:"Saroornagar", to:"Secunderabad Stn",
+   stops:["Saroornagar","Kothapet X Road","Womens College","Chilkalguda","Secunderabad Stn"],
+   arr:20, freq:"Every 35 min", first:"06:00", last:"21:00", occ:35, status:"on-time", fare:"₹22–35", dist:"22 km", dur:"55 min"},
+
+  {num:"156J", name:"NGO Colony – Jubilee Hills", type:"metro-deluxe", from:"NGO Colony", to:"Jubilee Hills",
+   stops:["NGO Colony","LB Nagar","DSNR","Lakdi Ka Pool","Punjagutta","Jubilee Hills C Post"],
+   arr:22, freq:"Every 40 min", first:"06:30", last:"20:30", occ:30, status:"on-time", fare:"₹25–38", dist:"26 km", dur:"65 min"},
+
+  {num:"127J", name:"Koti – Jubilee Hills", type:"metro-deluxe", from:"Koti", to:"Jubilee Hills",
+   stops:["Koti","Abids","Nampally","Lakdi Ka Pool","Masab Tank","Road No 12","Apollo","Jubilee Hills"],
+   arr:16, freq:"Every 30 min", first:"05:45", last:"22:00", occ:48, status:"on-time", fare:"₹20–32", dist:"20 km", dur:"52 min"},
+
+  // ── METRO LUXURY AC ──
+  {num:"218", name:"Mehdipatnam – ECIL (Volvo AC)", type:"metro-luxury", from:"Mehdipatnam", to:"ECIL X Road",
+   stops:["Mehdipatnam","Masab Tank","Lakdi Ka Pool","Secretariat","Himayathnagar","Koti","Musheerabad","Secunderabad","ECIL X Road"],
+   arr:8, freq:"Every 20 min", first:"05:30", last:"23:30", occ:60, status:"on-time", fare:"₹45–80", dist:"26 km", dur:"50 min"},
+
+  {num:"219", name:"Miyapur – ECIL (Volvo AC)", type:"metro-luxury", from:"Miyapur X Road", to:"ECIL X Road",
+   stops:["Miyapur X Road","BHEL","Kukatpally","KPHB","Ameerpet","Secunderabad","ECIL X Road"],
+   arr:12, freq:"Every 25 min", first:"05:45", last:"23:00", occ:55, status:"on-time", fare:"₹50–90", dist:"30 km", dur:"60 min"},
+
+  {num:"226C", name:"Secunderabad – BHEL (AC)", type:"metro-luxury", from:"Secunderabad", to:"BHEL",
+   stops:["Secunderabad","Boyanpally","Balanagar","Kukatpally","KPHB","Miyapur","BHEL"],
+   arr:15, freq:"Every 30 min", first:"06:00", last:"22:00", occ:42, status:"on-time", fare:"₹50–85", dist:"28 km", dur:"58 min"},
+
+  {num:"217", name:"CBS – Patancheru (AC)", type:"metro-luxury", from:"CBS Charminar", to:"Patancheru Bus Terminal",
+   stops:["CBS Charminar","Afzalgunj","Nampally","Secretariat","Ameerpet","Balanagar","Patancheru Bus Terminal"],
+   arr:20, freq:"Every 40 min", first:"06:00", last:"21:30", occ:35, status:"on-time", fare:"₹55–95", dist:"36 km", dur:"70 min"},
+
+  // ── PUSHPAK AIRPORT BUSES ──
+  {num:"PUSHPAK-1", name:"Pushpak Airport – LB Nagar", type:"pushpak", from:"Airport (RGIA)", to:"LB Nagar",
+   stops:["Airport (RGIA)","Shamshabad","Upperguda","Rajendranagar","Mehdipatnam","LB Nagar"],
+   arr:25, freq:"Every 30 min", first:"04:00", last:"00:30", occ:55, status:"on-time", fare:"₹100–150", dist:"30 km", dur:"55 min"},
+
+  {num:"PUSHPAK-2", name:"Pushpak Airport – Hitech City", type:"pushpak", from:"Airport (RGIA)", to:"Hitech City",
+   stops:["Airport (RGIA)","Shamshabad","ORR","Gachibowli","Madhapur","Hitech City"],
+   arr:30, freq:"Every 30 min", first:"04:00", last:"00:30", occ:48, status:"on-time", fare:"₹120–160", dist:"32 km", dur:"60 min"},
+
+  {num:"PUSHPAK-3", name:"Pushpak Airport – Secunderabad", type:"pushpak", from:"Airport (RGIA)", to:"Secunderabad Bus Stn",
+   stops:["Airport (RGIA)","Shamshabad","ORR","Mehdipatnam","Nampally","Secunderabad Bus Stn"],
+   arr:35, freq:"Every 60 min", first:"04:00", last:"23:30", occ:40, status:"on-time", fare:"₹130–170", dist:"38 km", dur:"75 min"},
+
+  {num:"PUSHPAK-4", name:"Pushpak Airport – Kukatpally", type:"pushpak", from:"Airport (RGIA)", to:"Kukatpally",
+   stops:["Airport (RGIA)","Shamshabad","ORR","Gachibowli","Madhapur","Kukatpally"],
+   arr:40, freq:"Every 60 min", first:"04:30", last:"23:00", occ:35, status:"delayed", fare:"₹130–170", dist:"35 km", dur:"70 min"},
+
+  // ── ORDINARY ──
+  {num:"1", name:"Afzalgunj – Charminar", type:"ordinary", from:"Afzalgunj Central Library", to:"Charminar",
+   stops:["Afzalgunj Central Library","Mozamjahi Market","Charminar Bus Station"],
+   arr:5, freq:"Every 10 min", first:"05:30", last:"23:00", occ:85, status:"on-time", fare:"₹7–12", dist:"4 km", dur:"18 min"},
+
+  {num:"1B", name:"Charminar – Jubilee Bus Station", type:"ordinary", from:"Charminar", to:"Jubilee Bus Station",
+   stops:["Charminar","Koti","Nampally","Abids","Ameerpet","Jubilee Bus Station"],
+   arr:8, freq:"Every 15 min", first:"05:30", last:"22:30", occ:78, status:"on-time", fare:"₹10–18", dist:"12 km", dur:"35 min"},
+
+  {num:"2U", name:"Uppuguda – Secunderabad", type:"ordinary", from:"Uppuguda", to:"Secunderabad",
+   stops:["Uppuguda","Charminar","Kachiguda","S Mutt","RTC X Road","Musheerabad","Secunderabad"],
+   arr:10, freq:"Every 18 min", first:"05:30", last:"22:30", occ:70, status:"on-time", fare:"₹12–20", dist:"14 km", dur:"38 min"},
+
+  {num:"7", name:"MGBS – Abids – Secunderabad", type:"ordinary", from:"MGBS", to:"Secunderabad",
+   stops:["MGBS","Koti","Abids","Basheerbagh","Punjagutta","Secunderabad"],
+   arr:6, freq:"Every 12 min", first:"05:00", last:"23:30", occ:90, status:"on-time", fare:"₹10–18", dist:"12 km", dur:"32 min"},
+
+  {num:"7B", name:"MGBS – Basheerbagh", type:"ordinary", from:"MGBS", to:"Basheerbagh",
+   stops:["MGBS","Koti","Abids","Basheerbagh"],
+   arr:4, freq:"Every 10 min", first:"05:00", last:"23:30", occ:82, status:"on-time", fare:"₹8–14", dist:"6 km", dur:"20 min"},
+
+  {num:"20", name:"MGBS – Barkas – Charminar", type:"ordinary", from:"MGBS", to:"Barkas",
+   stops:["MGBS","Koti","Afzalgunj","Charminar","C Gutta","Barkas"],
+   arr:9, freq:"Every 18 min", first:"05:15", last:"22:45", occ:68, status:"on-time", fare:"₹10–18", dist:"12 km", dur:"35 min"},
+
+  {num:"65S", name:"Shakepet – Charminar", type:"ordinary", from:"Shakepet Darga", to:"Charminar",
+   stops:["Shakepet Darga","Mehdipatnam","Masab Tank","Lakdi Ka Pool","Afzalgunj","Charminar"],
+   arr:13, freq:"Every 22 min", first:"05:45", last:"22:00", occ:60, status:"on-time", fare:"₹12–20", dist:"16 km", dur:"42 min"},
+
+  {num:"115", name:"Uppal – Koti", type:"ordinary", from:"Uppal", to:"Koti",
+   stops:["Uppal","Ramanthapur","Amberpet","Golnaka","Nimboliadda","Chatta Ghat","Koti"],
+   arr:11, freq:"Every 20 min", first:"05:30", last:"22:30", occ:72, status:"on-time", fare:"₹12–20", dist:"18 km", dur:"48 min"},
+
+  {num:"277", name:"MGBS – Ibrahimpatnam", type:"ordinary", from:"MGBS", to:"Ibrahimpatnam Bus Depot",
+   stops:["MGBS","Koti","Amberpet","Uppal X Road","Uppal","LB Nagar","Ibrahimpatnam Bus Depot"],
+   arr:20, freq:"Every 35 min", first:"06:00", last:"21:00", occ:45, status:"on-time", fare:"₹18–30", dist:"30 km", dur:"70 min"},
+
+  {num:"45HK", name:"Kondapur – Koti", type:"ordinary", from:"Kondapur Bus Depot", to:"Koti Bus Terminal",
+   stops:["Kondapur Bus Depot","Madhapur","Ameerpet","Abids","Koti Bus Terminal"],
+   arr:15, freq:"Every 25 min", first:"05:45", last:"22:00", occ:65, status:"on-time", fare:"₹15–25", dist:"20 km", dur:"52 min"},
+
+  {num:"253H", name:"Koti – Harshaguda", type:"ordinary", from:"Koti Womens College", to:"Harshaguda",
+   stops:["Koti Womens College","Amberpet","Uppal X Road","Uppal","Harshaguda"],
+   arr:18, freq:"Every 30 min", first:"06:00", last:"21:30", occ:40, status:"on-time", fare:"₹14–22", dist:"20 km", dur:"50 min"},
+
+  {num:"171C", name:"Srinivas Nagar – CBS", type:"ordinary", from:"Srinivas Nagar", to:"Central Bus Station",
+   stops:["Srinivas Nagar","Balanagar","Moosapet","Borabanda","Ameerpet","Nampally","CBS"],
+   arr:16, freq:"Every 28 min", first:"05:50", last:"22:00", occ:55, status:"on-time", fare:"₹14–24", dist:"18 km", dur:"48 min"},
+
+  {num:"152G", name:"Ganeshpuri – Nampally", type:"ordinary", from:"Ganeshpuri Colony", to:"Nampally",
+   stops:["Ganeshpuri Colony","Balanagar","Moosapet","Ameerpet","Punjagutta","Nampally"],
+   arr:12, freq:"Every 22 min", first:"05:30", last:"22:30", occ:62, status:"on-time", fare:"₹12–20", dist:"16 km", dur:"42 min"},
+
+  {num:"8X", name:"Secunderabad – Ranigunj Depot", type:"ordinary", from:"Secunderabad Bus Stn", to:"Ranigunj Bus Depot",
+   stops:["Secunderabad Bus Stn","Paradise","Ranigunj","Ranigunj Bus Depot"],
+   arr:3, freq:"Every 8 min", first:"04:30", last:"00:00", occ:88, status:"on-time", fare:"₹8–12", dist:"4 km", dur:"15 min"},
+
+  {num:"188", name:"Mehdipatnam – Shamshabad", type:"ordinary", from:"Mehdipatnam", to:"Shamshabad",
+   stops:["Mehdipatnam","Masab Tank","Golconda","Attapur","Rajendranagar","Shamshabad"],
+   arr:25, freq:"Every 45 min", first:"06:30", last:"20:30", occ:38, status:"on-time", fare:"₹20–32", dist:"28 km", dur:"65 min"},
+
+  {num:"16", name:"ECIL – Secunderabad – Airport", type:"ordinary", from:"ECIL X Road", to:"Airport",
+   stops:["ECIL X Road","Neredmet","Secunderabad Stn","Plaza","Airport"],
+   arr:30, freq:"Every 60 min", first:"06:00", last:"20:00", occ:30, status:"on-time", fare:"₹25–40", dist:"35 km", dur:"80 min"},
+
+  // ── SUB-URBAN ──
+  {num:"500", name:"Jagadgirigutta – Bachannapet", type:"suburban", from:"Jagadgirigutta Bus Stn", to:"Bachannapet Bus Stn",
+   stops:["Jagadgirigutta Bus Stn","Medchal","Shamirpet","Keesara","Ghatkesar","Bhongir","Yadagirigutta","Jangaon","Bachannapet Bus Stn"],
+   arr:45, freq:"Every 90 min", first:"06:00", last:"19:00", occ:55, status:"on-time", fare:"₹60–120", dist:"98 km", dur:"180 min"},
+
+  {num:"24S", name:"Patancheru – ECIL", type:"suburban", from:"Patancheru Bus Terminal", to:"ECIL X Road",
+   stops:["Patancheru Bus Terminal","Balanagar","Kukatpally","Ameerpet","Secunderabad","Malkajgiri","ECIL X Road"],
+   arr:25, freq:"Every 50 min", first:"05:30", last:"21:00", occ:48, status:"on-time", fare:"₹30–55", dist:"45 km", dur:"100 min"},
+
+  {num:"90L", name:"LB Nagar – Suchitra", type:"suburban", from:"LB Nagar Ring Road", to:"Suchitra X Road",
+   stops:["LB Nagar Ring Road","DSNR","Uppal","Malkajgiri","ECIL","Yapral","Secunderabad","Alwal","Suchitra X Road"],
+   arr:40, freq:"Every 80 min", first:"06:00", last:"20:00", occ:42, status:"delayed", fare:"₹35–65", dist:"52 km", dur:"120 min"},
+
+  {num:"242RG", name:"Kushaiguda – ECIL (Short)", type:"suburban", from:"Kushaiguda Depot", to:"ECIL Bus Terminal",
+   stops:["Kushaiguda Depot","Moula Ali","Malkajgiri","ECIL Bus Terminal"],
+   arr:15, freq:"Every 30 min", first:"05:30", last:"22:00", occ:50, status:"on-time", fare:"₹12–20", dist:"8 km", dur:"28 min"},
+
+  {num:"1V", name:"NGO Colony – Yapral", type:"suburban", from:"NGO Colony", to:"Yapral",
+   stops:["NGO Colony","LB Nagar","DSNR","Chatta Ghat","Koti","YMCA","RTC X Road","Musheerabad","Secunderabad","Afzalgunj","CBS","Chilkalguda","Padmarao Nagar","Yapral"],
+   arr:35, freq:"Every 70 min", first:"05:45", last:"20:30", occ:40, status:"on-time", fare:"₹40–70", dist:"58 km", dur:"140 min"},
+];
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+let mode = 'bus';
+let tableFilter = 'all';
+let lastQuery = '';
+
+// ═══════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════
+const typeLabel = {
+  'ordinary':'Ordinary','metro-express':'Metro Express',
+  'metro-deluxe':'Metro Deluxe','metro-luxury':'Metro Luxury AC',
+  'pushpak':'Pushpak Airport','suburban':'Sub-Urban'
+};
+const typeClass = {
+  'ordinary':'ord','metro-express':'mex','metro-deluxe':'mdx',
+  'metro-luxury':'mlx','pushpak':'psh','suburban':'sub'
+};
+const typeColor = {
+  'ordinary':'var(--ordinary)','metro-express':'var(--metro-express)',
+  'metro-deluxe':'var(--metro-deluxe)','metro-luxury':'var(--metro-luxury)',
+  'pushpak':'var(--pushpak)','suburban':'var(--suburban)'
+};
+const occColor = p => p<50?'var(--green)':p<75?'var(--yellow)':'var(--red)';
+const occCls = p => p<50?'g':p<75?'y':'r';
+const occLbl = p => p<50?'Low':p<75?'Moderate':'High';
+const arrTxt = m => m<=1?'Arriving Now':`${m} min`;
+const arrCls = m => m<=5?'g':m<=12?'y':'';
+
+// ═══════════════════════════════════════════════════
+//  LINEAR SEARCH
+// ═══════════════════════════════════════════════════
+function linearSearch(query) {
+  const q = query.toLowerCase().trim();
+  if (!q) return [];
+  return BUSES.filter(b => {
+    if (mode === 'bus') {
+      return b.num.toLowerCase().includes(q) || b.name.toLowerCase().includes(q);
+    } else if (mode === 'stop') {
+      return b.stops.some(s => s.toLowerCase().includes(q)) ||
+             b.from.toLowerCase().includes(q) || b.to.toLowerCase().includes(q);
+    } else {
+      return b.num.toLowerCase().includes(q) ||
+             b.name.toLowerCase().includes(q) ||
+             b.from.toLowerCase().includes(q) ||
+             b.to.toLowerCase().includes(q) ||
+             b.stops.some(s => s.toLowerCase().includes(q)) ||
+             typeLabel[b.type].toLowerCase().includes(q) ||
+             b.type.toLowerCase().includes(q);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  SEARCH ACTIONS
+// ═══════════════════════════════════════════════════
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.smt').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const ph = {bus:'Enter bus number e.g. 8A, 10H, 218…',stop:'Enter stop or area e.g. Charminar, ECIL, MGBS…',route:'Enter destination or type e.g. Airport, Ordinary…'};
+  document.getElementById('mainSearch').placeholder = ph[m];
+}
+
+function qs(val) {
+  document.getElementById('mainSearch').value = val;
+  // auto-detect mode
+  const stops = ['MGBS','Charminar','Secunderabad','Airport','Hitech City','Kukatpally','Uppal','LB Nagar','Ameerpet','Nampally'];
+  const types = ['Ordinary','Metro Express','Metro Deluxe','Luxury','Pushpak','Suburban'];
+  if (stops.some(s => val.toLowerCase().includes(s.toLowerCase()))) {
+    mode = 'stop'; document.querySelectorAll('.smt').forEach((b,i)=>{b.classList.toggle('on',i===1)});
+  } else if (types.some(t => val.toLowerCase().includes(t.toLowerCase()))) {
+    mode = 'route'; document.querySelectorAll('.smt').forEach((b,i)=>{b.classList.toggle('on',i===2)});
+  } else {
+    mode = 'bus'; document.querySelectorAll('.smt').forEach((b,i)=>{b.classList.toggle('on',i===0)});
+  }
+  doSearch();
+}
+
+function doSearch() {
+  const q1 = document.getElementById('mainSearch').value;
+  const q2 = document.getElementById('headerSearch').value;
+  const q = q1 || q2;
+  lastQuery = q;
+  const results = linearSearch(q);
+  renderResults(results, q);
+}
+
+document.getElementById('mainSearch').addEventListener('keydown', e => { if(e.key==='Enter') doSearch() });
+document.getElementById('headerSearch').addEventListener('keydown', e => { if(e.key==='Enter') { document.getElementById('mainSearch').value=document.getElementById('headerSearch').value; doSearch() } });
+
+// ═══════════════════════════════════════════════════
+//  RENDER CARDS
+// ═══════════════════════════════════════════════════
+function renderResults(results, query) {
+  const sec = document.getElementById('resultsSection');
+  const grid = document.getElementById('cardsGrid');
+  const noRes = document.getElementById('noRes');
+  const cnt = document.getElementById('resCount');
+  const qLbl = document.getElementById('resQuery');
+
+  sec.classList.add('show');
+  grid.innerHTML = '';
+
+  qLbl.textContent = query ? `"${query}"` : '';
+  if (!results.length) {
+    noRes.classList.add('show');
+    cnt.textContent = '0 routes';
+    sec.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+  noRes.classList.remove('show');
+  cnt.textContent = `${results.length} route${results.length!==1?'s':''} found`;
+
+  results.forEach((b, i) => {
+    const card = makeCard(b, query, i);
+    grid.appendChild(card);
+  });
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function makeCard(b, query, idx) {
+  const q = query ? query.toLowerCase() : '';
+  const tc = typeClass[b.type];
+  const color = typeColor[b.type];
+  const card = document.createElement('div');
+  card.className = 'bcard';
+  card.style.setProperty('--card-color', color);
+  card.onclick = () => openMod(b, q);
+
+  const hlStop = s => {
+    const hl = q && s.toLowerCase().includes(q);
+    return `<span class="sp${hl?' hl':''}">${s}</span>`;
+  };
+  const stopsHTML = b.stops.map((s,i) =>
+    i < b.stops.length-1 ? `${hlStop(s)}<span class="sp-sep">›</span>` : hlStop(s)
+  ).join('');
+
+  card.innerHTML = `
+    <div class="chead">
+      <div>
+        <div class="cnum" style="color:${color}">${b.num}</div>
+        <div class="cname">${b.name}</div>
+      </div>
+      <span class="cbadge ${tc}">${typeLabel[b.type]}</span>
+    </div>
+    <div class="cbody">
+      <div class="route-vis">
+        <div class="rv-from"><div class="rv-tag">From</div><div class="rv-stop">${b.from}</div></div>
+        <div class="rv-line">
+          <div class="rv-d1" style="background:${color}"></div>
+          <div class="rv-dots" style="background:repeating-linear-gradient(90deg,${color} 0,${color} 4px,transparent 4px,transparent 9px)"></div>
+          <div class="rv-arr" style="color:${color}">›</div>
+        </div>
+        <div class="rv-to"><div class="rv-tag" style="text-align:right">To</div><div class="rv-stop" style="text-align:right">${b.to}</div></div>
+      </div>
+      <div class="chips-row">
+        <div class="chip"><div class="chip-ico">⏱️</div><div><div class="chip-lbl">Next Bus</div><div class="chip-val ${arrCls(b.arr)}">${arrTxt(b.arr)}</div></div></div>
+        <div class="chip"><div class="chip-ico">🔄</div><div><div class="chip-lbl">Frequency</div><div class="chip-val a">${b.freq}</div></div></div>
+        <div class="chip"><div class="chip-ico">🎫</div><div><div class="chip-lbl">Fare</div><div class="chip-val g">${b.fare}</div></div></div>
+        <div class="chip"><div class="chip-ico">📏</div><div><div class="chip-lbl">Distance</div><div class="chip-val">${b.dist}</div></div></div>
+      </div>
+      <div class="stops-scroll">
+        <div class="ss-lbl">Route Stops (${b.stops.length})</div>
+        <div class="ss-row">${stopsHTML}</div>
+      </div>
+    </div>
+    <div class="cfoot">
+      <div class="occ-wrap">
+        <div class="occ-lbl">Occupancy — ${b.occ}% (${occLbl(b.occ)})</div>
+        <div class="occ-bar"><div class="occ-fill" style="width:${b.occ}%;background:${occColor(b.occ)}"></div></div>
+      </div>
+      <button class="details-btn" onclick="event.stopPropagation();openMod(BUSES.find(x=>x.num==='${b.num}'),'')">Details →</button>
+    </div>`;
+  return card;
+}
+
+// ═══════════════════════════════════════════════════
+//  TABLE
+// ═══════════════════════════════════════════════════
+function buildTable(filter) {
+  const data = filter === 'all' ? BUSES : BUSES.filter(b => b.type === filter);
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  data.forEach(b => {
+    const tc = typeClass[b.type];
+    const color = typeColor[b.type];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="td-num" style="color:${color}">${b.num}</span></td>
+      <td style="font-weight:500;font-size:13px">${b.name}</td>
+      <td><span class="cbadge ${tc}">${typeLabel[b.type]}</span></td>
+      <td style="color:var(--text-mid);font-size:12px;max-width:160px">${b.from}</td>
+      <td style="color:var(--text-mid);font-size:12px;max-width:160px">${b.to}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:${b.arr<=5?'var(--green)':b.arr<=15?'var(--yellow)':'var(--text-mid)'}">${arrTxt(b.arr)}</td>
+      <td style="font-size:12px;color:var(--green)">${b.fare}</td>
+      <td><div class="td-stat"><div class="sdot ${b.status==='on-time'?'ot':b.status==='delayed'?'dl':'cr'}"></div><span style="font-size:12px">${b.status==='on-time'?'On Time':'Delayed'}</span></div></td>
+      <td><button class="details-btn" onclick="event.stopPropagation();openMod(BUSES.find(x=>x.num==='${b.num}'),'')">Details</button></td>`;
+    tr.onclick = () => openMod(b, '');
+    tbody.appendChild(tr);
+  });
+}
+
+function filterTable(type, btn) {
+  tableFilter = type;
+  document.querySelectorAll('.fb').forEach(b => { b.className = 'fb'; });
+  const clsMap = {all:'on',ordinary:'on-ord','metro-express':'on-mex','metro-deluxe':'on-mdx','metro-luxury':'on-mlx',pushpak:'on-psh',suburban:'on-sub'};
+  btn.classList.add(clsMap[type] || 'on');
+  buildTable(type);
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════════════
+function openMod(b, q) {
+  const tc = typeClass[b.type];
+  document.getElementById('mNum').textContent = b.num;
+  document.getElementById('mName').textContent = b.name;
+  document.getElementById('mBadge').innerHTML = `<span class="cbadge ${tc}">${typeLabel[b.type]}</span>`;
+  document.getElementById('mNum').style.color = typeColor[b.type];
+
+  document.getElementById('mDetGrid').innerHTML = `
+    <div class="mdc"><div class="mdc-l">Next Arrival</div><div class="mdc-v ${arrCls(b.arr)||'a'}">${arrTxt(b.arr)}</div></div>
+    <div class="mdc"><div class="mdc-l">Frequency</div><div class="mdc-v" style="font-size:14px">${b.freq}</div></div>
+    <div class="mdc"><div class="mdc-l">Fare</div><div class="mdc-v g">${b.fare}</div></div>
+    <div class="mdc"><div class="mdc-l">Distance</div><div class="mdc-v" style="font-size:15px">${b.dist}</div></div>
+    <div class="mdc"><div class="mdc-l">Journey Time</div><div class="mdc-v" style="font-size:14px">${b.dur}</div></div>
+    <div class="mdc"><div class="mdc-l">Occupancy</div><div class="mdc-v ${occCls(b.occ)}" style="font-size:14px">${b.occ}% · ${occLbl(b.occ)}</div></div>
+    <div class="mdc"><div class="mdc-l">First Bus</div><div class="mdc-v" style="font-size:15px">${b.first}</div></div>
+    <div class="mdc"><div class="mdc-l">Last Bus</div><div class="mdc-v" style="font-size:15px">${b.last}</div></div>
+    <div class="mdc"><div class="mdc-l">Status</div><div class="mdc-v ${b.status==='on-time'?'g':'y'}">${b.status==='on-time'?'On Time':'Delayed'}</div></div>
+  `;
+
+  const tl = document.getElementById('mTimeline');
+  const base = new Date();
+  base.setMinutes(base.getMinutes() + b.arr);
+  const segMin = Math.round(parseInt(b.dur) / Math.max(b.stops.length-1, 1));
+  tl.innerHTML = b.stops.map((s, i) => {
+    const t = new Date(base.getTime() + i * segMin * 60000);
+    const hh = String(t.getHours()).padStart(2,'0');
+    const mm = String(t.getMinutes()).padStart(2,'0');
+    const cls = i===0?'first':i===b.stops.length-1?'last':'';
+    const hlCls = q && s.toLowerCase().includes(q.toLowerCase()) ? ' hl-stop' : '';
+    return `<div class="tstop ${cls}${hlCls}"><div class="tstop-name">${s}</div><div class="ttime">${hh}:${mm}</div></div>`;
+  }).join('');
+
+  document.getElementById('modalBg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMod(e) { if(e.target===document.getElementById('modalBg')) closeModBtn() }
+function closeModBtn() { document.getElementById('modalBg').classList.remove('open'); document.body.style.overflow = '' }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModBtn() });
+
+// ═══════════════════════════════════════════════════
+//  COUNTER ANIMATION
+// ═══════════════════════════════════════════════════
+function animCount(el, target, sfx, dur=1600) {
+  let v=0; const step=Math.ceil(target/(dur/16));
+  if (sfx==='M+') { el.textContent='6M+'; return; }
+  const t=setInterval(()=>{v=Math.min(v+step,target);el.textContent=v+sfx;if(v>=target)clearInterval(t)},16);
+}
+
+// ═══════════════════════════════════════════════════
+//  LIVE SIMULATION
+// ═══════════════════════════════════════════════════
+function simulate() {
+  setInterval(() => {
+    BUSES.forEach(b => {
+      b.arr = Math.max(1, b.arr + (Math.random()>.6?1:-1));
+      if (b.arr<1) b.arr=Math.floor(Math.random()*20)+5;
+    });
+    buildTable(tableFilter);
+  }, 45000);
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+function init() {
+  buildTable('all');
+  simulate();
+  setTimeout(() => {
+    animCount(document.getElementById('s1'), 721, '', 1400);
+    animCount(document.getElementById('s2'), 9094, '', 1800);
+    animCount(document.getElementById('s3'), 3221, '', 1600);
+    document.getElementById('s4').textContent='6M+';
+    animCount(document.getElementById('s5'), 99, '', 1200);
+  }, 600);
+}
+init();
+</script>
+</body>
+</html>
